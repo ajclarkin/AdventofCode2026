@@ -1,4 +1,3 @@
-from turtle import right
 def Load(file):
     with open(file) as f:
         return f.read().split()
@@ -8,22 +7,22 @@ def Load(file):
 def CompleteSquare(coord, right_corners, hashes):
     # This checks each possible pairing of valid starting and right_corners and returns
     # how many make squares
-    
+
     r, c = coord
 
-    total = set()
+    complete_squares = []
     for corner in right_corners:
        dR = corner[0] - r
        dC = corner[1] - c 
 
 
-
+       # If we are able to make a square then save the 4 corners in order in a tuple.
+       # Ordered tuple because it can then be added to a set to deduplicate.
        if (corner[0] + dC, corner[1] - dR) in hashes and (corner[0] + dC -dR, corner[1] - dR -dC) in hashes:
            corner_list = tuple(sorted([coord, corner, (corner[0] + dC, corner[1] - dR), (corner[0] + dC -dR, corner[1] - dR -dC)]))
-           total.add(corner_list)
+           complete_squares.append(corner_list)
 
-    print(total)
-    return len(total)
+    return complete_squares
 
 
 
@@ -39,21 +38,13 @@ def Solve(grid):
     gridwidth = len(grid[0])
     hashes = {(rownum, colnum) for rownum, row in enumerate(grid) for colnum, char in enumerate(row) if char == '#'}
 
-    total = 0
+    all_squares = set()
 
     # For each #, treat it as a top left corner - which means it needs at least one corner right / down right
     for h in hashes:
-        total += CompleteSquare(h, HasRightCorner(h, hashes, gridwidth), hashes)
+        all_squares.update(CompleteSquare(h, HasRightCorner(h, hashes, gridwidth), hashes))
+
+    return len(all_squares)
 
 
-    return total
-
-
-# print(Solve(Load('example2_1.txt')))
-# print(Solve(Load('example2_2.txt')))
-# print(Solve(Load('example2_3.txt')))
-# print(Solve(Load('example2_4.txt')))
-# print(Solve(Load('example2_5.txt')))
-print(Solve(Load('example2_6.txt')))
-# print(f"Answer: {Solve(Load('example2_1.txt'))}")
-# print(f"Answer: {Solve(Load('input.txt'))}")
+print(f"Answer: {Solve(Load('input.txt'))}")
